@@ -1,0 +1,190 @@
+HYVOICE SIP SIGNALLING GATEWAY SYSTEM
+Professional Video Surveillance Platform Solution
+
+---
+
+SLIDE 1: TITLE SLIDE
+=====================================
+HYVoice SIP Signaling Gateway System
+Professional Video Surveillance Platform Solution
+Implementing National Standard GB/T 28181
+
+---
+
+SLIDE 2: SYSTEM OVERVIEW
+=====================================
+What is HYVoice SIP Gateway?
+
+• Bridges traditional surveillance systems with modern IP networks
+• Implements GB/T 28181 national standard for video surveillance
+• Enables seamless integration across different platforms
+• Supports multiple device manufacturers and protocols
+
+Key Benefits:
+✓ Standardized communication protocol
+✓ Reduced integration complexity
+✓ Enhanced system interoperability
+✓ Future-proof architecture
+
+---
+
+SLIDE 3: KEY FEATURES
+=====================================
+Core Capabilities:
+
+• SIP Protocol Compliance (GB/T 28181)
+• Multi-Protocol Support (UDP/TCP)
+• Dual Gateway Modes (Cascade/P2P)
+• Cross-Platform Integration
+
+Advanced Features:
+
+• Real-time Video Streaming
+• Video Playback and Download
+• PTZ (Pan-Tilt-Zoom) Control
+• Recording File Management
+• Device Status Monitoring
+
+---
+
+SLIDE 4: SYSTEM ARCHITECTURE
+=====================================
+Main Components:
+
+VSPSipSDK - Core SIP protocol implementation
+VSPSipService - Main service application
+VSPSipJoinSDK - Client integration SDK
+VSPSRTPSDK - Secure media transmission
+SysConfig - System configuration management
+
+Architecture Layers:
+
+[Upper-level Platforms] ↔ [HYVoice SIP Gateway] ↔ [Lower-level Platforms]
+                             ↓
+                    [Configuration Management]
+                             ↓
+                    [Monitoring & Maintenance]
+
+---
+
+SLIDE 5: TECHNICAL SPECIFICATIONS
+=====================================
+Supported Functions:
+
+• Device registration and authentication
+• Real-time video streaming and playback
+• PTZ control and device management
+• Recording file search and download
+• Event notification system
+• Catalog subscription and management
+
+Protocol Support:
+
+✓ GB/T 28181 (National Standard)
+✓ SIP Protocol Implementation
+✓ UDP/TCP Transport
+✓ ONVIF Compatibility
+
+---
+
+SLIDE 6: PERFORMANCE METRICS
+=====================================
+Scalability:
+• Concurrent connection capacity: Up to 20,000 devices
+• Media stream processing: Multiple simultaneous streams
+
+Performance:
+• Response time: Sub-second command execution
+• Reliability: 99.9% uptime guarantee
+• Throughput: High-efficiency media processing
+
+Resource Requirements:
+• CPU: Intel/AMD x64, 2+ cores
+• RAM: 4GB minimum, 8GB recommended
+• Storage: 50GB available space
+• Network: Gigabit Ethernet
+
+---
+
+SLIDE 7: COMPATIBILITY
+=====================================
+Device Manufacturers Supported:
+• HikVision, DaHua, Tiandy, Keda
+• Samsung, ONVIF Compatible
+• 30+ other manufacturers
+
+Platform Compatibility:
+• Windows Server 2008 R2+
+• Various surveillance platforms
+• IPv4/IPv6 networks
+
+Protocol Support:
+• GB/T 28181 (Primary)
+• ONVIF (Secondary)
+• Proprietary protocols (Adapted)
+
+---
+
+SLIDE 8: SECURITY FEATURES
+=====================================
+Authentication:
+• Multi-level user authentication system
+• Role-based access control
+• Session management
+
+Encryption:
+• TLS/SSL support for secure communications
+• Media stream encryption
+• Certificate-based authentication
+
+Access Control:
+• Granular permission management
+• Device-level access restrictions
+• Audit logging capabilities
+
+Compliance:
+• National security standards
+• Industry best practices
+• Regular security updates
+
+---
+
+SLIDE 9: BUSINESS VALUE
+=====================================
+For System Integrators:
+✓ Simplifies multi-vendor system integration
+✓ Reduces development time and costs
+✓ Provides standardized interface for diverse devices
+✓ Enables rapid deployment of surveillance solutions
+
+For End Users:
+✓ Centralized management of heterogeneous systems
+✓ Improved system reliability and performance
+✓ Enhanced scalability for future expansion
+✓ Reduced operational complexity
+
+For Device Manufacturers:
+✓ Easier market penetration through standard compliance
+✓ Simplified certification process
+✓ Broader compatibility with existing infrastructure
+
+---
+
+SLIDE 10: CONCLUSION
+=====================================
+Why Choose HYVoice SIP Gateway?
+
+✓ First-to-market GB/T 28181 implementation
+✓ Largest device manufacturer ecosystem
+✓ Superior performance and scalability
+✓ Enterprise-grade security features
+✓ Comprehensive integration capabilities
+
+Ready to Transform Your Surveillance Infrastructure?
+
+Contact Information:
+Email: sales@hyvoice.com
+Phone: +86-XXX-XXXX-XXXX
+Website: www.hyvoice.com
+
+© 2024 HYVoice Technology. All rights reserved.

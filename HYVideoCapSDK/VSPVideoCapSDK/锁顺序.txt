@@ -1,0 +1,2 @@
+Ë³ÐòÈçÏÂ£º
+CVideoCapInstance::m_csConn --> CVideoCapObj::m_csChannel

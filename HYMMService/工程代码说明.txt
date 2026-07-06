@@ -1,0 +1,31 @@
+
+----------------------------------------------------------------------------------------------------------
+主要类及说明：
+
+VSPMMService.cpp为系统服务控制的入口，包含服务的安装、卸载、启动等；
+CServiceCore实例类主要控制各功能实例的初始化和反初始化；
+CNetProtocol实例类实现了MMS与客户端、CMS之间的通讯协议，处理客户端请求，管理会话；
+CTaskProcessor是核心实例类，用于处理CNetProtocol抛过来的各项任务并将结果返回；调用VSNetSDK和VSPlaySDK进行源数据采集和
+解码，并管理解码后的YUV数据；调用编码模块进行视频编码；
+CVideoEncoder类用于将YUV数据编码成H.264视频数据；
+CYUVBuffer类是YUV数据缓冲器；
+
+CMediaServerMain类是live555的主入口类，创建live555对象并开启live555的事件循环；
+CMyRTSPServer继承自RTSPServer，live555服务器处理类，主要重载RTSPServer的方法，实现对RTSP各消息的处理，创建服务器媒体会话等；
+CMSDataStreamSource继承自FramedSource，live555获取本地数据类，主要重载了doGetNextFrame，来实现从视频源获取数据并发送给客户端；
+CMyH264VideoServerMediaSubsession继承自OnDemandServerMediaSubsession，实现会话处理，比如包含发送给客户端SDP消息中的数据描述；
+CMyRTSPClientConnection和CMyRTSPClientSession用来处理live555客户端的ClientSession OPTIONS、DESCRIPTION、SETUP、PLAY、TEARDOWN等事务；
+
+----------------------------------------------------------------------------------------------------------
+
+live555相关类的使用说明：
+1 1个RTSPClientSession对应1路视频传输任务（实时or回放）；
+2 1个实时视频源对应1个或2个（主次码流）ServerMediaSession（SMS)，1个回放视频源只对应1个ServerMediaSession，通过流媒体会话名称（StreamName）进行关联；ServerMediaSession下可能有多个ServerMediaSubSession（视频流+音频流），当前版本暂考虑视频流；
+3 ServerMediaSubSession负责创建Source， sink资源；
+4 多个RTSPClientSession看同一个视频源时（实时）会累加对SMS的计数，当RTSPClientSession发出tearDown
+  或者很长时间没有发心跳包时，RTSPClientSession资源会被释放，同时相应的SMS引用计数减一，当计数为0时
+  会自动释放SMS资源，同时释放其下的ServerMediaSubSession资源；
+
+----------------------------------------------------------------------------------------------------------
+
+rtsp 默认端口为 554

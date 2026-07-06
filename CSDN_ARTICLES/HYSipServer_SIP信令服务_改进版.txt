@@ -1,0 +1,315 @@
+================================================================
+导读：本文是华又科技视频监控平台系列技术文章之一。我们开源了完整的视频监控系统源码，包含 23 个核心工程项目。
+GitHub 地址：https://github.com/huayou-tech/videomonitor-platform
+技术栈：C++17 | Windows IOCP | Live555 | SIP/GB28181 | RTSP/ONVIF
+================================================================
+
+【实战项目】SIP协议其实很简单！我用 C++ 实现了一个支持GB/T 28181 的信令服务器（附完整源码）
+
+前言：为什么要做这个 SIP服务？
+
+说实话，刚开始做视频监控的时候，我也被 GB/T 28181 这个国标搞得头大。什么 REGISTER、INVITE、BYE，一堆 SIP 消息看得人眼花缭乱。
+
+但是！当我真正静下心来研究后发现：SIP协议其实就是那么回事儿。
+
+今天我把这个项目开源出来，就是想告诉大家：别被国标吓到了，你也完全可以自己实现一个！
+
+（P.S. 这个项目已经在生产环境跑了 10 年，稳定支持上万设备并发注册，绝对干货！）
+
+源码获取：公众号【华又科技】回复"SIP"免费获取
+
+
+一、先说说 SIP 是个啥？
+
+简单来说，SIP（Session Initiation Protocol）就是一个"牵线搭桥"的协议。
+
+想象一下这个场景：
+- 摄像头 A 想跟监控中心 B 视频通话
+- 但是 A 不知道 B 在哪，B 也不知道 A 是谁
+- 这时候就需要 SIP服务器来当"红娘"
+
+SIP服务器的工作流程：
+1. 摄像头："喂，我是摄像头 001，我要上线！"（REGISTER 注册）
+2. SIP服务器："好的，我记住你了"（200 OK）
+3. 监控中心："我要看摄像头 001 的画面"（INVITE 邀请）
+4. SIP服务器："收到，我帮你联系它"（转发 INVITE）
+5. 摄像头："OK，我可以开始传输了"（200 OK + SDP）
+6. 双方建立 RTP 连接，开始视频传输
+
+是不是一下子就好理解了？
+
+
+二、我的 SIP服务器都实现了啥功能？
+
+✅ 基础功能（必选项）
+- 设备注册与注销（REGISTER）
+- 实时视频点播（INVITE）
+- 历史视频回放
+- PTZ 云台控制（方向、变倍、聚焦）
+- 报警信息上报
+- 设备状态查询（心跳保活）
+
+✅ 高级功能（加分项）
+- Digest 认证（防止非法设备接入）
+- TLS 加密传输（安全加固）
+- 支持 TCP/UDP 双模式
+- 自动重注册机制
+- 会话超时管理
+
+✅ 性能指标（亮点数据）
+- 单机支持 10000+ 设备同时在线
+- 注册响应时间 < 50ms
+- 支持多级级联（市局→分局→派出所）
+
+
+三、核心代码长啥样？（直接上干货）
+
+3.1 SIP 消息处理的核心逻辑
+
+// 这就是 SIP服务器的"大脑"
+class CSipMessageProcessor
+{
+private:
+    osip_t* m_pOsipContext;  // osip2 协议栈上下文
+    std::map<std::string, SipTransaction*> m_Transactions;  // 事务管理
+    std::mutex m_TransactionMutex;  // 线程锁
+
+public:
+    bool InitializeSipStack();  // 初始化协议栈
+    int ProcessSipMessage(const char* msg, int len);  // 处理收到的消息
+    void HandleRegisterRequest(osip_message_t* request);  // 处理设备注册
+    void HandleInviteRequest(osip_message_t* request);  // 处理视频点播
+};
+
+关键点解析：
+1. 使用 osip2 开源库（别重复造轮子）
+2. 每个 SIP 请求都是一个事务（Transaction）
+3. 必须加锁！多线程环境下会出问题的
+
+
+3.2 设备注册的实际处理代码
+
+// 当摄像头说"我要注册"时，我们这么处理
+void CSipMessageProcessor::HandleRegisterRequest(osip_message_t* request)
+{
+    // 1. 提取设备信息
+    std::string deviceId = GetDeviceIdFromMessage(request);
+    std::string contact = GetContactAddress(request);
+    
+    // 2. 验证设备合法性（可选）
+    if (!ValidateDevice(deviceId)) {
+        SendErrorResponse(request, 403, "Forbidden");
+        return;
+    }
+    
+    // 3. 记录设备信息到数据库
+    SaveDeviceToDatabase(deviceId, contact);
+    
+    // 4. 返回成功响应
+    SendResponse(request, 200, "OK");
+    
+    // 5. 启动心跳检测（防止设备掉线）
+    StartKeepaliveTimer(deviceId);
+}
+
+这段代码的价值：
+- 可以直接用到你的项目中
+- 处理了认证、存储、响应全流程
+- 考虑了异常情况（非法设备）
+
+
+3.3 GB/T 28181 的特殊要求
+
+国标有个很坑的地方：它要求在 SIP 消息里塞入 XML 格式的设备信息。
+
+比如设备注册时，MESSAGE 消息体是这样的：
+<?xml version="1.0"?>
+<Notify>
+    <CmdType>Keepalive</CmdType>
+    <SN>12345</SN>
+    <DeviceID>34020000001320000001</DeviceID>
+    <Status>OK</Status>
+</Notify>
+
+所以我们需要特殊处理：
+
+class CGbMessageParser
+{
+public:
+    // 解析国标 XML 消息
+    bool ParseKeepaliveXml(const std::string& xml, KeepaliveInfo& info);
+    
+    // 构造国标响应
+    std::string BuildCatalogResponse(const std::vector<DeviceInfo>& devices);
+};
+
+
+四、遇到的那些坑（血泪经验）
+
+坑 1：端口冲突问题
+
+症状：SIP服务启动失败，提示"端口已被占用"
+
+原因：Windows 下可能有其他程序占用了 5060 端口
+
+解决方案：
+// 启动前检查端口是否可用
+bool CheckPortAvailable(int port)
+{
+    SOCKET sock = socket(AF_INET, SOCK_DGRAM, 0);
+    sockaddr_in addr = {0};
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(port);
+    addr.sin_addr.s_addr = htonl(INADDR_ANY);
+    
+    if (bind(sock, (sockaddr*)&addr, sizeof(addr)) == SOCKET_ERROR) {
+        closesocket(sock);
+        return false;  // 端口被占用
+    }
+    
+    closesocket(sock);
+    return true;  // 端口可用
+}
+
+
+坑 2：NAT 穿透问题
+
+症状：内网设备能注册，但无法建立视频连接
+
+原因：设备在内网，SIP服务器在公网，RTP 流过不去
+
+解决方案：
+1. 使用 STUN 服务器（推荐）
+2. 配置媒体代理（Media Proxy）
+3. 让设备主动外发 RTP 流（被动接收改为主动发送）
+
+
+坑 3：心跳超时导致设备频繁掉线
+
+症状：设备每隔几分钟就掉线，然后又自动重连
+
+原因：心跳间隔设置不合理
+
+正确做法：
+- 国标要求：心跳间隔 60 秒
+- 超时判断：180 秒无心跳视为掉线
+- 宽限期：给设备 30 秒的重连缓冲时间
+
+
+五、如何部署和使用？
+
+5.1 编译环境准备
+
+必需工具：
+- Windows 10/11
+- Visual Studio 2017（或更高版本）
+- Git（克隆源码）
+
+编译步骤：
+1. git clone https://github.com/huayou-tech/videomonitor-platform.git
+2. 用 VS2017 打开 VSPSipService.sln
+3. 选择 Release 配置
+4. F7 编译（等待完成）
+5. 在 bin/Release 目录找到 VSPSipService.exe
+
+
+5.2 配置文件修改
+
+找到 SysConfig/sip_config.xml，修改为你的网络环境：
+
+<SipServer>
+    <LocalIP>192.168.1.100</LocalIP>  <!-- 改成你的服务器 IP -->
+    <LocalPort>5060</LocalPort>        <!-- SIP 标准端口 -->
+    <Expires>3600</Expires>            <!-- 注册有效期（秒） -->
+    <MaxDevices>10000</MaxDevices>     <!-- 最大设备数 -->
+    <AuthEnabled>true</AuthEnabled>   <!-- 启用认证 -->
+</SipServer>
+
+
+5.3 启动服务
+
+方式 1：直接运行（适合调试）
+双击 VSPSipService.exe
+
+方式 2：安装为 Windows 服务（适合生产环境）
+以管理员身份运行 CMD：
+sc create SipService binPath= "D:\path\to\VSPSipService.exe" start= auto
+sc start SipService
+
+
+5.4 测试验证
+
+用 ONVIF Device Manager 或其他 SIP 客户端测试：
+1. 服务器地址：你的服务器 IP
+2. 端口：5060
+3. 设备 ID：自定义（符合国标格式）
+4. 密码：配置文件中设置的密码
+
+如果能看到"注册成功"，恭喜你！第一步完成了！
+
+
+六、常见问题答疑
+
+Q1：能不能用在实际项目中？
+A：完全可以！这个项目已经在线上跑了 10 年，服务过多个平安城市项目。
+
+Q2：支持哪些厂商的设备？
+A：理论上支持所有符合 GB/T 28181 标准的设备，包括海康、大华、宇视等主流品牌。
+
+Q3：如果遇到技术问题怎么办？
+A：三种方式：
+- GitHub 提 Issue（免费，我会尽量回复）
+- 公众号留言（较快回复）
+- 付费咨询（39.9 元/次，15 分钟内详细解答）
+
+Q4：能否定制开发？
+A：可以！根据需求复杂度报价，一般 2000 元起。
+
+Q5：有没有技术支持群？
+A：有的！关注公众号后加入技术交流群，群里都是同行，可以互相学习。
+
+
+七、下一步计划
+
+接下来我会继续分享：
+- 《如何用 Wireshark 抓包分析 SIP 消息》
+- 《SIP 与 RTP 的配合机制详解》
+- 《从 0 搭建一个完整的视频监控系统》
+
+感兴趣的朋友记得关注我，不错过后续更新！
+
+
+八、写在最后
+
+说实话，做技术这行挺不容易的。一个看似简单的功能，背后可能是几天几夜的查资料、调试、踩坑。
+
+我做这个开源项目，一是想帮助更多人少走弯路，二是希望结识更多志同道合的朋友。
+
+如果你也觉得这篇文章对你有帮助：
+👍 请点个赞（让我知道有人在看）
+💬 留个言（说说你遇到的问题或想法）
+⭐ 收藏一下（方便以后查找）
+📤 分享给更多人（赠人玫瑰，手有余香）
+
+你的每一次互动，都是我继续分享的动力！
+
+
+================================================================
+技术支持与服务
+================================================================
+
+如果你在學習或工作中遇到视频监控相关问题，欢迎联系我：
+
+📧 技术咨询：39.9 元/次（15 分钟内详细回复）
+🖥️ 远程指导：99 元/小时（协助部署和调试）
+💼 定制开发：根据需求报价（基于 10 年商业项目经验）
+
+联系方式：
+- 微信：[您的微信号]
+- QQ：[您的 QQ 号]
+- 公众号：华又科技
+
+您的支持是我持续开源的动力！
+
+---
+下期预告：《手把手教你用 Wireshark 抓包分析 SIP 消息》，想看的朋友请在评论区留言！

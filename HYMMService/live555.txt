@@ -1,0 +1,26 @@
+PLAY 请求消息处理过程：
+RTSPClientSession 类成员函数handleCmd_PLAY()处理客户端的播放请求。首先调用子会话的startStream(), 内部调用MediaSink::startPlaying(...) ， 然后是MultiFramedRTPSink::continuePlaying() ， 接着调用MultiFramedRTPSink::buildAndSendPacket(...)。buildAndSendPacke 内部先设置RTP 包头，内
+部再调用MultiFramedRTPSink::packFrame()填充编码帧数据。
+packFrame 内部通过FramedSource::getNextFrame()， 接着MPEGVideoStreamFramer::doGetNextFrame() ， 再接着经过MPEGVideoStreamFramer::continueReadProcessing() ， FramedSource::afterGetting(...)，MultiFramedRTPSink::afterGettingFrame(...)，MultiFramedRTPSink::afterGettingFrame1(...)  等一系列繁琐调用，最后到了MultiFramedRTPSink::sendPacketIfNecessary(), 这里才真正发送RTP 数据包。然后是计算下一个数据包发送时间（fNextSendTime），把MultiFramedRTPSink::sendNext(...)函数句柄传给任务调度器， 作为一个延时事件调度。在主循环中， 当MultiFramedRTPSink::sendNext() 被调度时， 又开始调用MultiFramedRTPSink::buildAndSendPacket(...)开始新的发送数据过程，这样客户端可以源源不断的收到服务器传来的RTP 包了。
+
+
+live555的打包发送
+
+现有的H264VideoFileServerMediaSubsession中，sink使用了H264VideoRTPSink，source使用了H264VideoStreamFramer，然而这个连接是很复杂的，在这两个节点间要插入了很多其它的节点，其实际情况是这样的：
+ByteStreamFileSource-->H264VideoStreamParser-->H264VideoStreamFramer-->H264FUAFragmenter-->H264VideoRTPSink．类的作用如下：
+ByteStreamFileSource：264数据源。
+H264VideoStreamParser：用来获取BUF。
+H264VideoStreamFramer：获取一帧数据。
+H264FUAFragmenter：分包。
+H264VideoRTPSink：得到包数据。
+
+
+
+live555源代码改动的地方：
+1. StreamParser里的BANK_SIZE由150000改成(1500*1024)，并增加 IDR_MAXLEN;
+2. MediaSink.cpp中默认unsigned OutPacketBuffer::maxSize = 60000; 需要通过increaseMaxSizeTo增大该值到(400*1024)；
+3. 通过increaseReceiveBufferTo和increaseSendBufferTo将socket buffer大小从50K改成100K；
+4. 修改 RTSPServer.cpp，增加clientSession判断：
+	clientSession = (RTSPClientSession*)fOurRTSPServer.createNewClientSession(sessionId);
+	if(clientSession)
+ fOurRTSPServer.fClientSessions->Add(sessionIdStr, clientSession);

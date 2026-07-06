@@ -1,0 +1,7 @@
+INDEX VERSION 1.127+D:\Projects\VSPlatform\VSPMClient\.metadata\.plugins\org.eclipse.jdt.core
+460750007.index
+2025988168.index
+916885488.index
+1616677847.index
+3878040076.index
+2515041058.index

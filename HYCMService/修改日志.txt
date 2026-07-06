@@ -1,0 +1,24 @@
+2015.1.31 数据库user表userlevel由文本改为数字（发现现象：获取到的userlevel为0 ）
+
+1.1.3.0211 
+1 返回客户端posList，online->ol
+2 KEDASDK.H更新
+
+2015.3.3
+是否启动录像由判断record表recordstatus改为判断pos表录像类型
+
+1.1.4.309
+基于角色的权限
+
+1.1.5.522
+点位信息中添加 GBLinkTranscode
+
+2015.7.2 
+发送点位列表 bug（发送组id与移动组ID相反）
+
+2015.11.2
+SearchDeviceResult.deviceCount 需要new，设置值
+
+2015.12.31
+增加VQDService工程
+修改整理产品名称、版本信息、安装脚本等
