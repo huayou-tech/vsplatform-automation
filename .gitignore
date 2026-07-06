@@ -52,3 +52,12 @@ Desktop.ini
 .DS_Store
 .idea/
 .vscode/
+
+# ===== 补充：非标准命名的二进制/构建目录 =====
+bin_debug/
+bin_release/
+bin/
+*.acm
+*.ax
+*.ocx
+*.manifest
