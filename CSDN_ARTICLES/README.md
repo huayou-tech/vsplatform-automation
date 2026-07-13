@@ -220,5 +220,5 @@
 *持续更新中，敬请关注更多优质技术文章！*
 
 **关注我们**：微信公众号【华又科技】
-**技术交流**：tech@huayoutech.com
+**技术交流**：183144350@qq.com
 **项目主页**：https://github.com/huayoutech/videomonitor-platform

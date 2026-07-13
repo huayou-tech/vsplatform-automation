@@ -246,7 +246,7 @@ WSDL 地址：`http://localhost:8080/VSPCMService?wsdl`
 
 - **项目主页**: https://github.com/huayoutech/videomonitor-platform
 - **问题反馈**: https://github.com/huayoutech/videomonitor-platform/issues
-- **邮箱**: tech@huayoutech.com
+- **邮箱**: 183144350@qq.com
 
 ## 🙏 致谢
 
